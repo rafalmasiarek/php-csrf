@@ -655,7 +655,11 @@ public function getUserAgent(): string
 
 *class* — `rafalmasiarek\Csrf\Csrf` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/Csrf.php#L40)
 
-Container-aware CSRF with AES-256-GCM and per-container isolation. Backwards compatibility: - generate()/validate()/regenerate()/getExpiresIn()/clear() continue to work and operate on the "default" container. Security: - Each container has its own session bucket, derived key (HKDF), optional pepper, and AES-GCM Additional Authenticated Data (AAD) binding. - Token payload binds to container id (cid), IP (optional), UA (optional), origin (optional), and iat. - Optional per-container origin-scope: allowed_origins whitelist checked on validation. The origin is resolved automatically via the constructor's $originProvider (defaults to ServerGlobalClientContextProvider); pass an explicit $origin override to validateFor() otherwise. - Optional per-container origin binding: when container config 'origin' is set (non-null), that trusted origin is embedded in the payload at generation time and compared against the resolved request origin at validation time. This is independent from, and complementary to, the allowed_origins whitelist above. - Optional session-bound HMAC proof (_csrf_proof): issueFor() returns a CsrfPair (token + proof) where the proof is an HMAC-SHA256 over the exact opaque token, the container id, and a session-bound value (see SessionBindingProviderInterface), keyed by a key derived independently from the AES-GCM key (HKDF domain separation). The proof is transparent: passing it to validateFor()/validateCachedFor() always verifies it, while its absence is only rejected when the container config 'require_proof' is true. - Optional per-container 'private_key': when set, HKDF derives that container's encryption and proof keys from this key instead of the constructor's master $cipherKey — total key independence from every other container, including ones sharing the same Csrf instance/process. Meant for a separate, independently deployed consumer that must be able to issue/validate this one container's tokens without ever learning the master key.
+Container-aware CSRF with AES-256-GCM and per-container isolation.
+
+Backwards compatibility: - generate()/validate()/regenerate()/getExpiresIn()/clear() continue to work and operate on the "default" container.
+
+Security: - Each container has its own session bucket, derived key (HKDF), optional pepper, and AES-GCM Additional Authenticated Data (AAD) binding. - Token payload binds to container id (cid), IP (optional), UA (optional), origin (optional), and iat. - Optional per-container origin-scope: allowed_origins whitelist checked on validation. The origin is resolved automatically via the constructor's $originProvider (defaults to ServerGlobalClientContextProvider); pass an explicit $origin override to validateFor() otherwise. - Optional per-container origin binding: when container config 'origin' is set (non-null), that trusted origin is embedded in the payload at generation time and compared against the resolved request origin at validation time. This is independent from, and complementary to, the allowed_origins whitelist above. - Optional session-bound HMAC proof (_csrf_proof): issueFor() returns a CsrfPair (token + proof) where the proof is an HMAC-SHA256 over the exact opaque token, the container id, and a session-bound value (see SessionBindingProviderInterface), keyed by a key derived independently from the AES-GCM key (HKDF domain separation). The proof is transparent: passing it to validateFor()/validateCachedFor() always verifies it, while its absence is only rejected when the container config 'require_proof' is true. - Optional per-container 'private_key': when set, HKDF derives that container's encryption and proof keys from this key instead of the constructor's master $cipherKey — total key independence from every other container, including ones sharing the same Csrf instance/process. Meant for a separate, independently deployed consumer that must be able to issue/validate this one container's tokens without ever learning the master key.
 
 **Depends on:** [`ClientContextProviderInterface`](#clientcontextproviderinterface), [`SessionBindingProviderInterface`](#sessionbindingproviderinterface), [`OriginProviderInterface`](#originproviderinterface)
 
@@ -747,7 +751,9 @@ public function __construct(string $cipherKey, int $ttlSeconds, ?ClientContextPr
 public function withContainer(string $containerId, array $options): self
 ```
 
-Configure/override options for a container ID. Merges, in order: built-in defaults < setDefaults() < $options.
+Configure/override options for a container ID.
+
+Merges, in order: built-in defaults < setDefaults() < $options.
 
 | Param | Type | Description |
 |---|---|---|
@@ -773,7 +779,9 @@ Configure/override options for a container ID. Merges, in order: built-in defaul
 public function setDefaults(array $defaults): self
 ```
 
-Registers global default options applied to every container. Sits between the library's built-in fallback values and any per-container options passed to withContainer(): CONTAINER_OPTION_DEFAULTS < $defaults < withContainer(). Also applies to container ids used without prior withContainer() registration at all (e.g. ad-hoc container ids resolved at request time).
+Registers global default options applied to every container.
+
+Sits between the library's built-in fallback values and any per-container options passed to withContainer(): CONTAINER_OPTION_DEFAULTS < $defaults < withContainer(). Also applies to container ids used without prior withContainer() registration at all (e.g. ad-hoc container ids resolved at request time).
 
 | Param | Type | Description |
 |---|---|---|
@@ -962,7 +970,9 @@ Generate (or reuse unexpired) token for a container.
 public function issueFor(string $containerId, ?string $ip, ?string $userAgent): CsrfPair
 ```
 
-Generate a token together with its session-bound _csrf_proof, atomically. Unlike generateFor(), the proof is always computed here regardless of the container's 'require_proof' setting — that setting only controls whether validateFor()/validateCachedFor() reject a request missing the proof. Token and proof must always be refreshed together; never mix a token from one pair with a proof from another.
+Generate a token together with its session-bound _csrf_proof, atomically.
+
+Unlike generateFor(), the proof is always computed here regardless of the container's 'require_proof' setting — that setting only controls whether validateFor()/validateCachedFor() reject a request missing the proof. Token and proof must always be refreshed together; never mix a token from one pair with a proof from another.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1183,7 +1193,9 @@ Resolve User-Agent using explicit override or context provider.
 private function resolveOrigin(?string $override): ?string
 ```
 
-Resolves the HTTP Origin for origin-scope validation. Uses the explicit $override when provided; falls back to $originProvider otherwise.
+Resolves the HTTP Origin for origin-scope validation.
+
+Uses the explicit $override when provided; falls back to $originProvider otherwise.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1204,7 +1216,9 @@ Resolves the HTTP Origin for origin-scope validation. Uses the explicit $overrid
 private function checkOrigin(array $cfg, ?string $origin): bool
 ```
 
-Checks the resolved origin against the container's allowed_origins list. Returns true immediately when allowed_origins is empty (no restriction).
+Checks the resolved origin against the container's allowed_origins list.
+
+Returns true immediately when allowed_origins is empty (no restriction).
 
 | Param | Type | Description |
 |---|---|---|
@@ -1226,7 +1240,9 @@ Checks the resolved origin against the container's allowed_origins list. Returns
 private function checkBoundOrigin(array $cfg, array $payload, ?string $origin): bool
 ```
 
-Verifies the payload's bound origin against the current request origin. No-op (returns true) when the container has no 'origin' configured. When configured, both the stored and the resolved request origin must be present, normalized, and equal (constant-time comparison); a missing request origin is always rejected (strict fail-closed policy).
+Verifies the payload's bound origin against the current request origin.
+
+No-op (returns true) when the container has no 'origin' configured. When configured, both the stored and the resolved request origin must be present, normalized, and equal (constant-time comparison); a missing request origin is always rejected (strict fail-closed policy).
 
 | Param | Type | Description |
 |---|---|---|
@@ -1249,7 +1265,9 @@ Verifies the payload's bound origin against the current request origin. No-op (r
 private function checkProof(array $cfg, string $containerId, ?string $rawToken, ?string $proof): bool
 ```
 
-Verifies a submitted _csrf_proof value against the container configuration. Transparent by design: a submitted proof is always verified (rejecting the request on mismatch), while a missing proof is only rejected when the container's 'require_proof' is true. A proof cannot be verified without the exact raw token it was issued for; passing $rawToken as null while a proof is required or submitted fails closed.
+Verifies a submitted _csrf_proof value against the container configuration.
+
+Transparent by design: a submitted proof is always verified (rejecting the request on mismatch), while a missing proof is only rejected when the container's 'require_proof' is true. A proof cannot be verified without the exact raw token it was issued for; passing $rawToken as null while a proof is required or submitted fails closed.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1319,7 +1337,9 @@ Encodes proof fields unambiguously using 4-byte big-endian length prefixes.
 private function normalizeOrigin(?string $origin): ?string
 ```
 
-Normalizes an HTTP origin to scheme://host[:port] form. Lowercases scheme and host, strips a trailing slash, and omits the port when it matches the scheme's default (443 for https, 80 for http). Only http/https schemes are accepted; anything else (or malformed input) normalizes to null.
+Normalizes an HTTP origin to scheme://host[:port] form.
+
+Lowercases scheme and host, strips a trailing slash, and omits the port when it matches the scheme's default (443 for https, 80 for http). Only http/https schemes are accepted; anything else (or malformed input) normalizes to null.
 
 | Param | Type | Description |
 |---|---|---|
@@ -1363,7 +1383,9 @@ Derive the per-container 32-byte AES-GCM encryption key with HKDF(SHA-256).
 private function deriveProofKey(string $containerId, ?string $pepper, ?string $privateKey): string
 ```
 
-Derive the per-container 32-byte _csrf_proof HMAC key with HKDF(SHA-256). Uses a distinct HKDF info label from deriveContainerKey() so the proof key is cryptographically independent from the AES-GCM encryption key even though both are derived from the same base key (master or 'private_key').
+Derive the per-container 32-byte _csrf_proof HMAC key with HKDF(SHA-256).
+
+Uses a distinct HKDF info label from deriveContainerKey() so the proof key is cryptographically independent from the AES-GCM encryption key even though both are derived from the same base key (master or 'private_key').
 
 | Param | Type | Description |
 |---|---|---|
@@ -1478,7 +1500,13 @@ AES-256-GCM decrypt with AAD. Accepts base64(iv|tag|ciphertext).
 public function debugValidate(?string $encrypted, ?string $containerId, ?string $ip, ?string $userAgent, ?string $origin, ?string $proof): array
 ```
 
-Debug variant of container-aware validation. - Works for any container id (including "default"). - Does NOT clear the token on success. - Never throws; always returns a detailed diagnostic array. Usage: $debug = $csrf->debugValidate($token);                          // default container $debug = $csrf->debugValidate($token, 'contactform_main');      // custom container $debug = $csrf->debugValidate($token, 'signup', $ip, $userAgent); Return structure: - ok          (bool)   : final validation result - reason      (?string): high-level reason (ok, missing_token, decrypt_failed, ...) - containerId (string) : container id used - input       (array)  : raw input info (encrypted_present, ip_param, ua_param) - steps       (array)  : list of completed steps - config      (array)  : effective container config (bind_ip, bind_ua, prefix, bucketKey, pepper_set) - payload_raw (array)  : decrypted payload (if decrypt succeeded) - state       (array)  : session state (token, iat) if present - expected    (array)  : expected token/ip/ua derived from state and config - actual      (array)  : actual token/ip/ua from payload - mismatch    (array)  : per-field match flags (only on payload_mismatch) - details     (array)  : extra details for some reasons (e.g. expired, container_mismatch)
+Debug variant of container-aware validation.
+
+- Works for any container id (including "default"). - Does NOT clear the token on success. - Never throws; always returns a detailed diagnostic array.
+
+Usage: $debug = $csrf->debugValidate($token);                          // default container $debug = $csrf->debugValidate($token, 'contactform_main');      // custom container $debug = $csrf->debugValidate($token, 'signup', $ip, $userAgent);
+
+Return structure: - ok          (bool)   : final validation result - reason      (?string): high-level reason (ok, missing_token, decrypt_failed, ...) - containerId (string) : container id used - input       (array)  : raw input info (encrypted_present, ip_param, ua_param) - steps       (array)  : list of completed steps - config      (array)  : effective container config (bind_ip, bind_ua, prefix, bucketKey, pepper_set) - payload_raw (array)  : decrypted payload (if decrypt succeeded) - state       (array)  : session state (token, iat) if present - expected    (array)  : expected token/ip/ua derived from state and config - actual      (array)  : actual token/ip/ua from payload - mismatch    (array)  : per-field match flags (only on payload_mismatch) - details     (array)  : extra details for some reasons (e.g. expired, container_mismatch)
 
 | Param | Type | Description |
 |---|---|---|
@@ -1497,7 +1525,9 @@ Debug variant of container-aware validation. - Works for any container id (inclu
 
 *class* — `rafalmasiarek\Csrf\CsrfCacheWrapper` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/CsrfCacheWrapper.php#L13)
 
-Cache wrapper for CSRF validation. Caches decrypted payloads keyed by a composite "<container>|<token>" string. On cache hit, validates IP/UA/TTL quickly without decryption.
+Cache wrapper for CSRF validation.
+
+Caches decrypted payloads keyed by a composite "<container>|<token>" string. On cache hit, validates IP/UA/TTL quickly without decryption.
 
 **Depends on:** [`Csrf`](#csrf), [`CsrfStorageInterface`](#csrfstorageinterface)
 
@@ -1705,7 +1735,9 @@ Compose composite cache key.
 
 *final readonly class* — `rafalmasiarek\Csrf\CsrfPair` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/CsrfPair.php#L15)
 
-An atomically issued CSRF token and its matching session-bound proof. The token and proof are always refreshed together — never mix a token from one pair with a proof from another.
+An atomically issued CSRF token and its matching session-bound proof.
+
+The token and proof are always refreshed together — never mix a token from one pair with a proof from another.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -1913,7 +1945,9 @@ private function pathFor(string $key): string
 
 *final class* — `rafalmasiarek\Csrf\Helpers\Blade\CsrfBlade` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/Helpers/Blade/CsrfBlade.php#L15)
 
-Blade helper for registering a @csrfField('container') directive. Usage: \rafalmasiarek\Csrf\Helpers\Blade\CsrfBlade::register($bladeCompiler, $csrf);
+Blade helper for registering a @csrfField('container') directive.
+
+Usage: \rafalmasiarek\Csrf\Helpers\Blade\CsrfBlade::register($bladeCompiler, $csrf);
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -1961,7 +1995,11 @@ Generic HTML helper for rendering CSRF inputs.
 public static function input(Csrf $csrf, string $containerId, string $inputName, ?string $ip, ?string $userAgent): string
 ```
 
-Render hidden inputs for CSRF protection. When a non-default container is used, emits a second hidden input (_csrf_container) so the server-side middleware knows which container to validate against. Without it, the middleware falls back to the "default" container and validation always fails for named containers. Transparently issues the token together with its _csrf_proof (see Csrf::issueFor()) and emits a third hidden input (_csrf_proof) whenever a proof is available (i.e. a session is active). No template changes are required to start benefiting from it; it has no effect on validation unless the receiving container sets 'require_proof'.
+Render hidden inputs for CSRF protection.
+
+When a non-default container is used, emits a second hidden input (_csrf_container) so the server-side middleware knows which container to validate against. Without it, the middleware falls back to the "default" container and validation always fails for named containers.
+
+Transparently issues the token together with its _csrf_proof (see Csrf::issueFor()) and emits a third hidden input (_csrf_proof) whenever a proof is available (i.e. a session is active). No template changes are required to start benefiting from it; it has no effect on validation unless the receiving container sets 'require_proof'.
 
 | Param | Type | Description |
 |---|---|---|
@@ -2088,7 +2126,11 @@ public function getFunctions(): array
 
 *class* — `rafalmasiarek\Csrf\MysqlStorage` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/MysqlStorage.php#L23)
 
-MySQL-based implementation of CsrfStorageInterface. Schema (example): CREATE TABLE csrf_cache ( token_hash VARCHAR(64) PRIMARY KEY, payload    JSON NOT NULL, created_at DATETIME NOT NULL ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4; Notes: - We hash whatever key we get. For multi-container, pass a composite key like "<container>|<token>" to avoid cross-container collisions.
+MySQL-based implementation of CsrfStorageInterface.
+
+Schema (example): CREATE TABLE csrf_cache ( token_hash VARCHAR(64) PRIMARY KEY, payload    JSON NOT NULL, created_at DATETIME NOT NULL ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+Notes: - We hash whatever key we get. For multi-container, pass a composite key like "<container>|<token>" to avoid cross-container collisions.
 
 implements [`CsrfStorageInterface`](#csrfstorageinterface)
 
@@ -2180,7 +2222,9 @@ public function remove(string $key): void
 
 *final class* — `rafalmasiarek\Csrf\OriginMatcher` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/OriginMatcher.php#L21)
 
-Matches an HTTP Origin value against a list of allowed patterns. Pattern syntax: - Full origin  : "https://example.com"  — scheme + host must match exactly. - Scheme-free  : "example.com"          — only host[:port] is compared; any scheme is accepted. - Wildcard     : "https://*.example.com" or "*.example.com" Each * matches exactly one subdomain label (no dots). "https://*.example.com" matches "https://www.example.com" but NOT "https://a.b.example.com".
+Matches an HTTP Origin value against a list of allowed patterns.
+
+Pattern syntax: - Full origin  : "https://example.com"  — scheme + host must match exactly. - Scheme-free  : "example.com"          — only host[:port] is compared; any scheme is accepted. - Wildcard     : "https://*.example.com" or "*.example.com" Each * matches exactly one subdomain label (no dots). "https://*.example.com" matches "https://www.example.com" but NOT "https://a.b.example.com".
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -2244,7 +2288,9 @@ Tests a single pattern against the actual origin.
 private static function patternToRegex(string $pattern): string
 ```
 
-Converts a wildcard origin pattern to a PCRE regex. Each * is expanded to [^.]+ (one subdomain label, no dots).
+Converts a wildcard origin pattern to a PCRE regex.
+
+Each * is expanded to [^.]+ (one subdomain label, no dots).
 
 | Param | Type | Description |
 |---|---|---|
@@ -2258,7 +2304,9 @@ Converts a wildcard origin pattern to a PCRE regex. Each * is expanded to [^.]+ 
 
 *interface* — `rafalmasiarek\Csrf\OriginProviderInterface` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/OriginProviderInterface.php#L17)
 
-Provides the HTTP Origin for CSRF origin-scope validation and origin binding. Pass an implementation as the 5th constructor argument to Csrf to enable automatic origin resolution for allowed_origins checks and 'origin' binding in Csrf::validateFor(). ServerGlobalClientContextProvider implements this interface (alongside ClientContextProviderInterface) and is used by default.
+Provides the HTTP Origin for CSRF origin-scope validation and origin binding.
+
+Pass an implementation as the 5th constructor argument to Csrf to enable automatic origin resolution for allowed_origins checks and 'origin' binding in Csrf::validateFor(). ServerGlobalClientContextProvider implements this interface (alongside ClientContextProviderInterface) and is used by default.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -2275,7 +2323,9 @@ Provides the HTTP Origin for CSRF origin-scope validation and origin binding. Pa
 public function getOrigin(): ?string
 ```
 
-Returns the effective HTTP Origin of the current request. Implementations should prefer the Origin header and fall back to extracting scheme://host[:port] from the Referer header. Return null when neither header is present.
+Returns the effective HTTP Origin of the current request.
+
+Implementations should prefer the Origin header and fall back to extracting scheme://host[:port] from the Referer header. Return null when neither header is present.
 
 **Returns:** `string\|null` — Normalised origin (e.g. "https://example.com") or null.
 
@@ -2285,7 +2335,9 @@ Returns the effective HTTP Origin of the current request. Implementations should
 
 *final class* — `rafalmasiarek\Csrf\PhpSessionBindingProvider` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/PhpSessionBindingProvider.php#L17)
 
-Default session binding provider backed by the native PHP session id. Suitable when the application relies on native PHP sessions for authentication. Applications that decouple their logical login session from the PHP session id (e.g. JWT-backed sessions) should provide a custom SessionBindingProviderInterface implementation instead.
+Default session binding provider backed by the native PHP session id.
+
+Suitable when the application relies on native PHP sessions for authentication. Applications that decouple their logical login session from the PHP session id (e.g. JWT-backed sessions) should provide a custom SessionBindingProviderInterface implementation instead.
 
 implements [`SessionBindingProviderInterface`](#sessionbindingproviderinterface)
 
@@ -2410,7 +2462,9 @@ public function remove(string $key): void
 
 *final class* — `rafalmasiarek\Csrf\ServerGlobalClientContextProvider` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/ServerGlobalClientContextProvider.php#L15)
 
-Default client context provider that reads IP, User-Agent, and Origin from $_SERVER. Implements both ClientContextProviderInterface and OriginProviderInterface so that origin-scope validation works out of the box without any extra configuration.
+Default client context provider that reads IP, User-Agent, and Origin from $_SERVER.
+
+Implements both ClientContextProviderInterface and OriginProviderInterface so that origin-scope validation works out of the box without any extra configuration.
 
 implements [`ClientContextProviderInterface`](#clientcontextproviderinterface), [`OriginProviderInterface`](#originproviderinterface)
 
@@ -2465,7 +2519,9 @@ Returns the HTTP User-Agent header value.
 public function getOrigin(): ?string
 ```
 
-Returns the effective HTTP Origin of the current request. Prefers the Origin header. Falls back to extracting scheme://host[:port] from the Referer header when Origin is absent.
+Returns the effective HTTP Origin of the current request.
+
+Prefers the Origin header. Falls back to extracting scheme://host[:port] from the Referer header when Origin is absent.
 
 **Returns:** `string\|null` — Normalised origin or null when neither header is present.
 
@@ -2475,7 +2531,9 @@ Returns the effective HTTP Origin of the current request. Prefers the Origin hea
 
 *interface* — `rafalmasiarek\Csrf\SessionBindingProviderInterface` · [source](https://github.com/rafalmasiarek/php-csrf/blob/main/src/SessionBindingProviderInterface.php#L17)
 
-Provides a value that changes with every authenticated session, used to bind the _csrf_proof HMAC to the current login/session context. Implementations must never return a static account identifier (user id, email, username) — the returned value must change whenever the login session is regenerated (e.g. on login, privilege elevation, or logout).
+Provides a value that changes with every authenticated session, used to bind the _csrf_proof HMAC to the current login/session context.
+
+Implementations must never return a static account identifier (user id, email, username) — the returned value must change whenever the login session is regenerated (e.g. on login, privilege elevation, or logout).
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -2492,7 +2550,9 @@ Provides a value that changes with every authenticated session, used to bind the
 public function getSessionBinding(): string
 ```
 
-Returns the current session-bound value used as HMAC proof input. The value is only ever used as an HMAC input and is never exposed in plaintext inside the _csrf_proof value.
+Returns the current session-bound value used as HMAC proof input.
+
+The value is only ever used as an HMAC input and is never exposed in plaintext inside the _csrf_proof value.
 
 **Returns:** `string` — Opaque, session-dependent binding value.
 
